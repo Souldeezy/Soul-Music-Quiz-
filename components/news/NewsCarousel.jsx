@@ -18,24 +18,6 @@ const articleTemplates = [
     dateTime: article.publishedAt,
     isPublished: true,
   })),
-  {
-    href: "/news/soul-food-chicken-waffles-test",
-    image: "/images/news/soul-food-chicken-waffles.webp",
-    alt: "Poulet et gaufres, second article de test Soul Food",
-    title: "Soul Food : les plats emblématiques de la cuisine Afro Américaine traditionnelle (test)",
-    author: "Deezy",
-    date: "18 septembre 2026",
-    dateTime: "2026-09-18",
-  },
-  {
-    href: "/news/soul-food-chicken-waffles-test?article=3",
-    image: "/images/news/soul-food-chicken-waffles.webp",
-    alt: "Poulet et gaufres, troisième article de test Soul Food",
-    title: "Soul Food : les plats emblématiques de la cuisine Afro Américaine traditionnelle (test 2)",
-    author: "Deezy",
-    date: "20 septembre 2026",
-    dateTime: "2026-09-20",
-  },
 ];
 
 const articleTemplate = articleTemplates[0];

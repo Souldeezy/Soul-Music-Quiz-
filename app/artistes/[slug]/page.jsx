@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withSocialMetadata } from "../../socialMetadata";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../../components/shared/SiteHeader";
 import SiteFooter from "../../../components/shared/SiteFooter";
@@ -14,10 +15,10 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const profile = artistProfiles[slug];
   if (profile) {
-    return {
+    return withSocialMetadata({
       title: `${profile.name} : biographie et parcours`,
       description: `Découvrez la fiche de ${profile.name} : informations, parcours, carrière et sélection musicale.`,
-    };
+    }, `/artistes/${slug}`);
   }
   return { title: "Fiche artiste" };
 }

@@ -20,11 +20,27 @@ const rock = Rock_Salt({ weight: "400", subsets: ["latin"], display: "swap", var
 /* MÉTADONNÉES .......................................................................................................... */
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.soulmusicquiz.com"),
   title: {
     default: "Soul Music Quiz",
     template: "%s | Soul Music Quiz",
   },
   description: "Quiz, artistes et articles consacrés à la Golden Era de la Soul Music.",
+  openGraph: {
+    title: "Soul Music Quiz",
+    description: "Quiz, artistes et articles consacrés à la Golden Era de la Soul Music.",
+    url: "/",
+    siteName: "Soul Music Quiz",
+    locale: "fr_FR",
+    type: "website",
+    images: [{ url: "/images/shared/logo-smq.png", width: 486, height: 486, alt: "Logo Soul Music Quiz" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "Soul Music Quiz",
+    description: "Quiz, artistes et articles consacrés à la Golden Era de la Soul Music.",
+    images: ["/images/shared/logo-smq.png"],
+  },
 };
 
 /* LAYOUT PRINCIPAL .................................................................................................. */

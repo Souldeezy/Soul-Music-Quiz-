@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withSocialMetadata } from "../../socialMetadata";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../../components/shared/SiteHeader";
 import SiteFooter from "../../../components/shared/SiteFooter";
@@ -18,10 +19,10 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   if (slug !== "california-soul") return { title: "Quiz introuvable" };
 
-  return {
+  return withSocialMetadata({
     title: { absolute: "Quiz California Soul - Testez vos connaissances | Soul Music Quiz" },
     description: "Testez vos connaissances sur la California Soul : artistes, chansons et culture californienne, du niveau débutant à expert.",
-  };
+  }, "/quiz/california-soul");
 }
 
 export default async function QuizTestPage({ params }) {

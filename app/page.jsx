@@ -1,4 +1,5 @@
 import SiteHeader from "../components/shared/SiteHeader";
+import { withSocialMetadata } from "./socialMetadata";
 import SiteFooter from "../components/shared/SiteFooter";
 import HomeHero from "../components/accueil/HomeHero";
 import HomeBannerTop from "../components/accueil/HomeBannerTop";
@@ -11,10 +12,10 @@ import "../styles/accueil/homeBanners.css";
 import "../styles/accueil/homeCategories.css";
 import "../styles/accueil/homeStats.css";
 import "../styles/accueil/homeAbout.css";
-export const metadata = {
+export const metadata = withSocialMetadata({
   title: { absolute: "Soul Music Quiz : la référence des amateurs de Soul Music" },
   description: "Testez vos connaissances sur la Golden Era de la Soul Music à travers des quiz, des artistes et des articles dédiés à ses légendes.",
-};
+}, "/");
 
 export default function HomePage() {
   return (

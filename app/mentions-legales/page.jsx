@@ -1,4 +1,5 @@
 import SiteHeader from "../../components/shared/SiteHeader";
+import { withSocialMetadata } from "../socialMetadata";
 import BannerEffect from "../../components/shared/BannerEffect";
 import CTASection from "../../components/shared/CTASection";
 import SiteFooter from "../../components/shared/SiteFooter";
@@ -34,10 +35,10 @@ import "../../styles/legal/games/casinoSlotMachine.css";
 import "../../styles/legal/games/casinoLuckyWheel.css";
 import "../../styles/legal/games/casinoDice.css";
 
-export const metadata = {
+export const metadata = withSocialMetadata({
   title: { absolute: "Mentions légales | Soul Music Quiz" },
   description: "Mentions légales, confidentialité, cookies et conditions d’utilisation de Soul Music Quiz.",
-};
+}, "/mentions-legales");
 
 export default function LegalPage() {
   return (

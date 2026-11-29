@@ -1,13 +1,14 @@
 import SiteHeader from "../../../components/shared/SiteHeader";
+import { withSocialMetadata } from "../../socialMetadata";
 import SiteFooter from "../../../components/shared/SiteFooter";
 import CTASection from "../../../components/shared/CTASection";
 import NewOrleansSoulPage from "../../../components/quiz/NewOrleansSoulPage";
 import styles from "../../../styles/quiz/NewOrleansSoulPage.module.css";
 
-export const metadata = {
+export const metadata = withSocialMetadata({
   title: { absolute: "Quiz New Orleans Soul - Testez vos connaissances | Soul Music Quiz" },
   description: "Testez vos connaissances sur la New Orleans Soul avec ce quiz. The Meters, Allen Toussaint, Dr. John : maîtrisez-vous le funk syncopé du Crescent City ?",
-};
+}, "/quiz/new-orleans-soul");
 
 // An explicit route isolates New Orleans's bundle and leaves the existing slug route untouched.
 export default function NewOrleansSoulRoute() {

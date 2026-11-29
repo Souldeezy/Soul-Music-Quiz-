@@ -1,13 +1,14 @@
 import SiteHeader from "../../../components/shared/SiteHeader";
+import { withSocialMetadata } from "../../socialMetadata";
 import SiteFooter from "../../../components/shared/SiteFooter";
 import CTASection from "../../../components/shared/CTASection";
 import MemphisSoulPage from "../../../components/quiz/MemphisSoulPage";
 import styles from "../../../styles/quiz/MemphisSoulPage.module.css";
 
-export const metadata = {
+export const metadata = withSocialMetadata({
   title: { absolute: "Quiz Memphis Soul - Testez vos connaissances | Soul Music Quiz" },
   description: "Testez vos connaissances sur la Memphis Soul avec ce quiz. Otis Redding, Al Green, Stax Records : êtes-vous un expert du son brut et authentique de Soulsville ?",
-};
+}, "/quiz/memphis-soul");
 
 // An explicit route isolates Memphis's bundle and leaves the existing slug route untouched.
 export default function MemphisSoulRoute() {

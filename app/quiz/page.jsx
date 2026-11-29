@@ -6,7 +6,7 @@ import QuizCarousel from "../../components/quiz/QuizCarousel";
 import QuizBanner from "../../components/quiz/QuizBanner";
 
 export const metadata = {
-  title: "Quiz Soul Music | Soul Music Quiz",
+  title: "Quiz Soul Music",
   description: "Choisissez votre quiz Soul Music : California, Chicago, Detroit, Memphis, New Orleans ou New York Soul.",
 };
 

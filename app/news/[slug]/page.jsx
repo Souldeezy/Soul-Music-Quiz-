@@ -7,7 +7,7 @@ import { articleProfiles } from "../../../data/news/articleProfiles";
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = articleProfiles[slug];
-  if (article) return { title: article.metaTitle, description: article.description };
+  if (article) return { title: { absolute: article.metaTitle }, description: article.description };
   return { title: "Article introuvable" };
 }
 

@@ -14,6 +14,16 @@ const quizzes = new Map([
   ["new-york-soul", "New York Soul"],
 ]);
 
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  if (slug !== "california-soul") return { title: "Quiz introuvable" };
+
+  return {
+    title: { absolute: "Quiz California Soul - Testez vos connaissances | Soul Music Quiz" },
+    description: "Testez vos connaissances sur la California Soul : artistes, chansons et culture californienne, du niveau débutant à expert.",
+  };
+}
+
 export default async function QuizTestPage({ params }) {
   const { slug } = await params;
   const title = quizzes.get(slug);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 
 export default function LegalHero() {
   const heroRef = useRef(null);
@@ -38,11 +39,11 @@ export default function LegalHero() {
   return (
     <section ref={heroRef} className="hero-legal">
       <div className="hero-content">
-        <a
-          href="../index.html"
+        <Link
+          href="/"
           className="hero-logo-container"
           aria-label="Retour à l’accueil"
-        ></a>
+        ></Link>
 
         <h1>Mentions Légales</h1>
       </div>

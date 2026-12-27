@@ -570,42 +570,50 @@ export default function initMallSystem() {
     }, stepTime);
   }
 
+  let destinationHubMusicFadeInterval = null;
+
   function fadeInDestinationHubMusic(targetVolume = 0.5, duration = 1200) {
-    destinationHubMusic.volume = 0;
-    destinationHubMusic.currentTime = 0;
-    destinationHubMusic.play().catch(() => {});
+    clearInterval(destinationHubMusicFadeInterval);
+    const startVolume = destinationHubMusic.paused ? 0 : destinationHubMusic.volume;
+    destinationHubMusic.volume = startVolume;
+    if (destinationHubMusic.paused) destinationHubMusic.play().catch(() => {});
 
     const steps = 20;
     const stepTime = duration / steps;
 
     let currentStep = 0;
 
-    const interval = setInterval(() => {
+    destinationHubMusicFadeInterval = setInterval(() => {
       currentStep++;
 
-      destinationHubMusic.volume = targetVolume * (currentStep / steps);
+      destinationHubMusic.volume = startVolume + (targetVolume - startVolume) * (currentStep / steps);
 
       if (currentStep >= steps) {
-        clearInterval(interval);
+        clearInterval(destinationHubMusicFadeInterval);
+        destinationHubMusicFadeInterval = null;
         destinationHubMusic.volume = targetVolume;
       }
     }, stepTime);
   }
 
   function fadeOutDestinationHubMusic(duration = 800) {
+    clearInterval(destinationHubMusicFadeInterval);
+    destinationHubMusicFadeInterval = null;
+    if (destinationHubMusic.paused) return;
     const startVolume = destinationHubMusic.volume;
     const steps = 20;
     const stepTime = duration / steps;
 
     let currentStep = 0;
 
-    const interval = setInterval(() => {
+    destinationHubMusicFadeInterval = setInterval(() => {
       currentStep++;
 
       destinationHubMusic.volume = startVolume * (1 - currentStep / steps);
 
       if (currentStep >= steps) {
-        clearInterval(interval);
+        clearInterval(destinationHubMusicFadeInterval);
+        destinationHubMusicFadeInterval = null;
         destinationHubMusic.pause();
         destinationHubMusic.currentTime = 0;
         destinationHubMusic.volume = startVolume;
@@ -827,10 +835,6 @@ export default function initMallSystem() {
   const seq1 = document.getElementById("mall-seq1");
   const seq2 = document.getElementById("mall-seq2");
   const destinationMetro = document.getElementById("destination-metro");
-
-  if (destinationMetro) {
-    secondBanner.appendChild(destinationMetro);
-  }
 
   const seq2Nom = document.getElementById("mall-seq2-nom");
   const seq2Bg = document.getElementById("seq2-bg");
@@ -1106,29 +1110,8 @@ export default function initMallSystem() {
   const pausedBannerAnimations = new Set();
   let retireeMoneyCounting = false;
 
-  try {
-    const savedRetirees = JSON.parse(localStorage.getItem("smq_retirees"));
-
-    const retireesSource = Array.isArray(window.SMQ_RETRAITES)
-      ? window.SMQ_RETRAITES
-      : savedRetirees;
-
-    window.SMQ_RETRAITES = Array.isArray(retireesSource)
-      ? retireesSource.filter(
-          (retiree) =>
-            typeof retiree?.nom === "string" &&
-            retiree.nom.trim() !== "" &&
-            retiree.nom !== "Bill" &&
-            retiree.nom !== "Phil" &&
-            Number.isFinite(retiree?.argent) &&
-            retiree.argent >= 0,
-        )
-      : [];
-  } catch {
-    window.SMQ_RETRAITES = [];
-  }
-
-  localStorage.setItem("smq_retirees", JSON.stringify(window.SMQ_RETRAITES));
+  // A new page load starts a new NYC game and asks for a player name.
+  window.SMQ_RETRAITES = [];
 
   const LABELS = {
     coney: "Coney Island",
@@ -3124,8 +3107,6 @@ export default function initMallSystem() {
       );
 
       if (remainingRetirees.length !== savedRetirees.length) {
-        localStorage.setItem("smq_retirees", JSON.stringify(remainingRetirees));
-
         window.SMQ_RETRAITES = remainingRetirees;
       }
     }
@@ -3148,7 +3129,8 @@ export default function initMallSystem() {
       retireeMoneyCounting = false;
       animatedRetirees.clear();
 
-      mallCurrentNom.textContent = "Aucun joueur disponible";
+      mallCurrentNom.textContent = "";
+      document.getElementById("nyc-new-game").hidden = false;
       mallCurrentArgent.textContent = "";
 
       mallCurrentRetiree.classList.remove("retiree-selected");
@@ -3170,6 +3152,7 @@ export default function initMallSystem() {
     btnPrev?.classList.toggle("mall-arrow-hidden", hideArrows);
     btnNext?.classList.toggle("mall-arrow-hidden", hideArrows);
 
+    document.getElementById("nyc-new-game").hidden = true;
     const retiree = retirees[currentIndex];
 
     const montant =
@@ -3186,6 +3169,21 @@ export default function initMallSystem() {
       mallCurrentArgent.textContent = "0 $";
     }
   }
+
+  secondBanner.addEventListener("smq:nyc-new-game", () => {
+    if (destinationHubInView && currentMode === "seq1") fadeInDestinationHubMusic();
+  });
+  secondBanner.addEventListener("smq:nyc-player-created", (event) => {
+    const name = String(event.detail?.name || "").trim();
+    if (name.length < 2) return;
+    window.SMQ_RETRAITES = [{ nom: name, argent: 500 }];
+    currentIndex = 0; selectedRetireeIndex = 0; animatedRetirees.add(0);
+    renderCarousel();
+    mallCurrentRetiree.classList.add("retiree-selected");
+    seq1?.classList.add("hub-unlocked");
+    destinationHubSelectPlayerSfx.currentTime = 0;
+    destinationHubSelectPlayerSfx.play().catch(() => {});
+  });
 
   window.addEventListener("smq:retirees-updated", () => {
     renderCarousel();
@@ -4493,7 +4491,7 @@ debitPlayerMoney(r, 2, updatePlayer);
       destinationHubPausedByTab &&
       destinationHubInView &&
       currentMode === "seq1" &&
-      selectedRetireeIndex !== null
+      (selectedRetireeIndex !== null || secondBanner.dataset.nycNaming === "true")
     ) {
       destinationHubMusic.play().catch(() => {});
 
@@ -4520,7 +4518,7 @@ debitPlayerMoney(r, 2, updatePlayer);
       if (
         !document.hidden &&
         currentMode === "seq1" &&
-        selectedRetireeIndex !== null
+        (selectedRetireeIndex !== null || secondBanner.dataset.nycNaming === "true")
       ) {
         fadeInDestinationHubMusic();
       }

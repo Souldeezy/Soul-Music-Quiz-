@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BANNER_FALLBACK_MESSAGE, BANNER_VIEWPORT_QUERY } from "../../shared/bannerFallbackMessage";
 
 import EmployeeGame from "./EmployeeGame";
@@ -28,8 +28,8 @@ const EMPLOYEE_RULES = [
     <span className="employee-rule-highlight">retraite</span>.
   </>,
   <>
-    Retrouvez votre retraité dans la bannière du dessous pour profiter des jeux
-    avec son <span className="employee-rule-highlight">argent</span> !
+    Envoyez votre employé à la retraite pour terminer la partie et découvrir
+    ses <span className="employee-rule-highlight">statistiques</span> !
   </>,
 ];
 
@@ -68,6 +68,7 @@ function LegalBannerTopContent() {
   const [ruleIndex, setRuleIndex] = useState(0);
   const [playerName, setPlayerName] = useState("");
   const [nameError, setNameError] = useState("");
+  const ruleTimerRef = useRef(null);
 
   const employeeGameStarted = step === "playing";
 
@@ -80,43 +81,11 @@ function LegalBannerTopContent() {
 
     if (name.length < 2) return;
 
-    try {
-      const savedRetirees = JSON.parse(
-        localStorage.getItem("smq_retirees") || "[]",
-      );
-
-      const retirees = Array.isArray(window.SMQ_RETRAITES)
-        ? window.SMQ_RETRAITES
-        : Array.isArray(savedRetirees)
-          ? savedRetirees
-          : [];
-
-      const alreadyAvailable = retirees.some(
-        (retiree) =>
-          typeof retiree?.nom === "string" &&
-          Number.isFinite(retiree.argent) &&
-          retiree.argent >= 5 &&
-          retiree.nom.trim().toLowerCase() === name.toLowerCase(),
-      );
-
-      if (alreadyAvailable) {
-        setNameError(
-          "Un retraité encore disponible dans la bannière du dessous porte ce nom.",
-        );
-
-        return;
-      }
-
-      setPlayerName(name);
-      setNameError("");
-
-      playEmployeeSfx("BUTTON_ENTER_AFTER_NAME");
-      playEmployeeMusic("MUSIC_GAME");
-
-      setStep("playing");
-    } catch {
-      setNameError("Impossible de vérifier ce nom. Réessayez.");
-    }
+    setPlayerName(name);
+    setNameError("");
+    playEmployeeSfx("BUTTON_ENTER_AFTER_NAME");
+    playEmployeeMusic("MUSIC_GAME");
+    setStep("playing");
   }
 
   /* START BUTTON..................................................................................................... */
@@ -193,6 +162,17 @@ function LegalBannerTopContent() {
 
   /* RULES SEQUENCE................................................................................................... */
 
+  const advanceRule = useCallback(() => {
+    window.clearTimeout(ruleTimerRef.current);
+    ruleTimerRef.current = null;
+
+    if (ruleIndex < EMPLOYEE_RULES.length - 1) {
+      setRuleIndex((index) => index + 1);
+    } else {
+      setStep("continue");
+    }
+  }, [ruleIndex]);
+
   useEffect(() => {
     if (step === "welcome-exit") {
       const timer = window.setTimeout(() => {
@@ -204,16 +184,14 @@ function LegalBannerTopContent() {
 
     if (step !== "rules") return;
 
-    const timer = window.setTimeout(() => {
-      if (ruleIndex < EMPLOYEE_RULES.length - 1) {
-        setRuleIndex((index) => index + 1);
-      } else {
-        setStep("continue");
-      }
-    }, 3500);
+    const timer = window.setTimeout(advanceRule, 3500);
+    ruleTimerRef.current = timer;
 
-    return () => window.clearTimeout(timer);
-  }, [step, ruleIndex]);
+    return () => {
+      window.clearTimeout(timer);
+      if (ruleTimerRef.current === timer) ruleTimerRef.current = null;
+    };
+  }, [step, advanceRule]);
 
   /* INPUT FOCUS...................................................................................................... */
 
@@ -324,6 +302,12 @@ function LegalBannerTopContent() {
             >
               {EMPLOYEE_RULES[ruleIndex]}
             </p>
+            <button
+              type="button"
+              className="employee-rule-next"
+              onClick={advanceRule}
+              aria-label={ruleIndex < EMPLOYEE_RULES.length - 1 ? "Afficher l’instruction suivante" : "Passer au choix du nom"}
+            />
           </div>
         )}
 

@@ -2,6 +2,7 @@
 
 #second-banner {
   position: relative;
+  content-visibility: visible;
 }
 
 .game-entry-modal {

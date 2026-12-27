@@ -92,7 +92,7 @@ function LegalBannerBottomContent() {
         {/* PLAYER INFORMATION....................................................................................... */}
 
         <div id="player-name-container">
-          <div className="player-label">Retraité :</div>
+          <div className="player-label">Joueur :</div>
           <div className="player-name"></div>
         </div>
 
@@ -129,6 +129,15 @@ function LegalBannerBottomContent() {
       {/* GAME ENTRY MODAL........................................................................................... */}
 
       <GameEntryModal />
+
+      {/* METRO...................................................................................................... */}
+
+      <div id="destination-metro">
+        <img
+          src="/svg/legal/banner-bottom-nyc-games/destination-hub/destination-hub-metro-train.png"
+          alt=""
+        />
+      </div>
     </div>
   );
 }

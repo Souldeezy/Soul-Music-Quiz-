@@ -22,6 +22,7 @@ export default function SiteFooter() {
           <Link href="/quiz">Quiz</Link>
           <Link href="/artistes">Artistes</Link>
           <Link href="/news">News</Link>
+          <Link href="/mentions-legales#mini-jeux" className="mini-games-link">Mini-jeux <span className="mini-games-new">NEW</span></Link>
         </div>
 
         <div className="footer-column">

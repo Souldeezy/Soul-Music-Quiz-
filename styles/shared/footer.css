@@ -71,6 +71,10 @@
   color: orangered;
 }
 
+.footer-column .mini-games-link {
+  align-self: center;
+}
+
 /* FOOTER BOTTOM...................................................................................................... */
 
 .footer-bottom {

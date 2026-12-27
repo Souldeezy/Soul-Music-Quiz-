@@ -1,6 +1,4 @@
-import { addRetiree } from "./MoneyManager.js";
-
-import { playEmployeeSfx } from "./EmployeeGameAudioManager.js";
+import { playEmployeeSfx, stopEmployeeMusic } from "./EmployeeGameAudioManager.js";
 
 export default function initEmployeeGame(playerName = "") {
   const banner = document.querySelector(".section-banner.banner-categories");
@@ -13,6 +11,7 @@ export default function initEmployeeGame(playerName = "") {
   banner.dataset.employeeGameInitialized = "true";
 
   let started = false;
+  let gameFinished = false;
 
   //  CONFIGURATION GENERALE...........................................................................................................................................//
 
@@ -88,49 +87,12 @@ export default function initEmployeeGame(playerName = "") {
   const nomsUtilises = nomJoueur ? [nomJoueur] : [];
 
   function getNomAleatoire() {
-    try {
-      const cle = "smq_retired_employee_names";
-
-      const historique = JSON.parse(localStorage.getItem(cle) || "[]");
-
-      const sauvegarde = JSON.parse(
-        localStorage.getItem("smq_retirees") || "[]",
-      );
-
-      const retraites = [
-        ...(Array.isArray(sauvegarde) ? sauvegarde : []),
-        ...(Array.isArray(window.SMQ_RETRAITES) ? window.SMQ_RETRAITES : []),
-      ];
-
-      const exclus = new Set(
-        [
-          ...(Array.isArray(historique) ? historique : []),
-          ...retraites.map((r) => r?.nom),
-        ].filter((nom) => typeof nom === "string"),
-      );
-
-      localStorage.setItem(cle, JSON.stringify([...exclus]));
-
-      const nomsIndisponibles = new Set(
-        [...nomsUtilises, ...exclus].map((nom) => nom.trim().toLowerCase()),
-      );
-
-      const dispos = NOMS_POOL.filter(
-        (nom) => !nomsIndisponibles.has(nom.toLowerCase()),
-      );
-
-      if (!dispos.length) return null;
-
-      const nom = dispos[Math.floor(Math.random() * dispos.length)];
-
-      nomsUtilises.push(nom);
-
-      return nom;
-    } catch (erreur) {
-      console.error("Impossible de charger les noms disponibles :", erreur);
-
-      return null;
-    }
+    const unavailable = new Set(nomsUtilises.map((nom) => nom.trim().toLowerCase()));
+    const available = NOMS_POOL.filter((nom) => !unavailable.has(nom.toLowerCase()));
+    if (!available.length) return null;
+    const nom = available[Math.floor(Math.random() * available.length)];
+    nomsUtilises.push(nom);
+    return nom;
   }
 
   function laisserPosteVacant(num) {
@@ -225,6 +187,8 @@ export default function initEmployeeGame(playerName = "") {
       niveau: 0,
       argent: 0,
       pilesTotal: 0,
+      pilesPartie: 0,
+      repasPris: 0,
       pilesLevel: 0,
       warnings: 0,
       vitesseBonus: 0,
@@ -242,6 +206,8 @@ export default function initEmployeeGame(playerName = "") {
       niveau: 0,
       argent: 0,
       pilesTotal: 0,
+      pilesPartie: 0,
+      repasPris: 0,
       pilesLevel: 0,
       warnings: 0,
       vitesseBonus: 0,
@@ -259,6 +225,8 @@ export default function initEmployeeGame(playerName = "") {
       niveau: 0,
       argent: 0,
       pilesTotal: 0,
+      pilesPartie: 0,
+      repasPris: 0,
       pilesLevel: 0,
       warnings: 0,
       vitesseBonus: 0,
@@ -656,24 +624,40 @@ export default function initEmployeeGame(playerName = "") {
     }
   }
 
-  function memoriserNomRetraite(nom) {
-    const cle = "smq_retired_employee_names";
-
-    try {
-      const sauvegarde = JSON.parse(localStorage.getItem(cle) || "[]");
-
-      const noms = Array.isArray(sauvegarde)
-        ? sauvegarde.filter((n) => typeof n === "string")
-        : [];
-
-      if (!noms.includes(nom)) {
-        noms.push(nom);
-      }
-
-      localStorage.setItem(cle, JSON.stringify(noms));
-    } catch (erreur) {
-      console.error("Impossible de mémoriser le nom du retraité :", erreur);
-    }
+  function showEmployeeVictory(emp) {
+    const popup = document.createElement("div");
+    popup.className = "maze-victory-popup employee-victory-popup";
+    popup.setAttribute("role", "status");
+    const rows = [
+      ["Employé", emp.nom], ["Repas pris", emp.repasPris],
+      ["Piles traitées", emp.pilesPartie],
+      ["Rendement", `${emp.vitesseBonus >= 0 ? "+" : ""}${Number(emp.vitesseBonus.toFixed(2))}x`],
+      ["Vitesse", `${emp.paperDelay} ms / page`],
+    ];
+    const top = document.createElement("div");
+    top.className = "maze-victory-top";
+    top.innerHTML = '<div class="maze-victory-title">Gagné !</div>';
+    const middle = document.createElement("div");
+    middle.className = "maze-victory-middle";
+    rows.forEach(([label, value], index) => {
+      const row = document.createElement("div");
+      row.className = "maze-victory-row";
+      const heading = document.createElement("span");
+      heading.className = "maze-victory-label maze-victory-piece";
+      heading.textContent = `${label} :`;
+      const result = document.createElement("span");
+      result.className = "maze-victory-value maze-victory-piece";
+      result.textContent = String(value);
+      row.append(heading, result); middle.appendChild(row);
+      setTimeout(() => { heading.classList.add("maze-victory-show"); result.classList.add("maze-victory-show"); }, 1000 + index * 400);
+    });
+    const bottom = document.createElement("div");
+    bottom.className = "maze-victory-bottom";
+    bottom.innerHTML = '<div class="maze-victory-score"><span class="maze-victory-score-label maze-score-slide">ARGENT :</span><span class="maze-victory-score-value maze-score-slide"></span></div>';
+    bottom.querySelector(".maze-victory-score-value").textContent = `${emp.argent} $`;
+    popup.append(top, middle, bottom); banner.appendChild(popup);
+    setTimeout(() => top.firstElementChild.classList.add("maze-title-stamp"), 500);
+    setTimeout(() => bottom.querySelectorAll(".maze-score-slide").forEach((el) => el.classList.add("maze-victory-show")), 3200);
   }
 
   // PARTIR RETRAITE......................................................//
@@ -697,18 +681,6 @@ export default function initEmployeeGame(playerName = "") {
       return;
     }
 
-    if (
-      Array.isArray(window.SMQ_RETRAITES) &&
-      window.SMQ_RETRAITES.length > 0
-    ) {
-      showNotif(
-        num,
-        "Un retraité est déjà disponible dans la bannière en dessous",
-        "orangered",
-      );
-      return;
-    }
-
     emp.fired = true;
     emp.ready = false;
     emp.enRetraite = true;
@@ -718,19 +690,21 @@ export default function initEmployeeGame(playerName = "") {
 
     updateStats(num);
 
-    showNotif(num, `🌴 ${emp.nom} a pris sa retraite !`, "#00f9a6");
-    setTimeout(() => {
-      showNotif(
-        num,
-        `🎡 Rejoignez ${emp.nom} dans la bannière en dessous !`,
-        "#00f9a6",
-      );
-    }, 2000);
-
-    if (addRetiree(emp.nom, emp.argent)) {
-      playEmployeeSfx("RETIREE");
-      memoriserNomRetraite(emp.nom);
+    playEmployeeSfx("RETIREE");
+    if (num === 1) {
+      gameFinished = true;
+      stopEmployeeMusic();
+      EMPLOYES.forEach((employee) => {
+        employee.fired = true;
+        employee.ready = false;
+        clearTimeout(employee.levelTimer);
+        clearTimeout(employee.warningTimer);
+        purgeQueues(employee.num);
+      });
+      showEmployeeVictory(emp);
+      return;
     }
+    showNotif(num, `🌴 ${emp.nom} a pris sa retraite !`, "#00f9a6");
 
     const empEl = document.querySelector(`.effet-employee-bureau-${num}`);
 
@@ -764,11 +738,14 @@ export default function initEmployeeGame(playerName = "") {
           );
 
           setTimeout(() => {
+            if (gameFinished) return;
             emp.nom = nouveauNom;
             getNameEl(num)?.classList.remove("employee-player-name");
             emp.niveau = 0;
             emp.argent = 0;
             emp.pilesTotal = 0;
+            emp.pilesPartie = 0;
+            emp.repasPris = 0;
             emp.pilesLevel = 0;
             emp.warnings = 0;
             emp.vitesseBonus = 0;
@@ -875,11 +852,14 @@ export default function initEmployeeGame(playerName = "") {
 
           // Attendre 5s puis faire apparaître le nouvel employé
           setTimeout(() => {
+            if (gameFinished) return;
             emp.nom = nouveauNom;
             getNameEl(num)?.classList.remove("employee-player-name");
             emp.niveau = 0;
             emp.argent = 0;
             emp.pilesTotal = 0;
+            emp.pilesPartie = 0;
+            emp.repasPris = 0;
             emp.pilesLevel = 0;
             emp.warnings = 0;
             emp.vitesseBonus = 0;
@@ -1020,7 +1000,7 @@ export default function initEmployeeGame(playerName = "") {
   }
 
   function triggerEmployeePapers(config, onComplete) {
-    if (!employeePapers) return;
+    if (!employeePapers || gameFinished) return;
     employeeBusy = true;
 
     employeePapers.style.transition = "none";
@@ -1034,6 +1014,11 @@ export default function initEmployeeGame(playerName = "") {
 
       setTimeout(() => {
         setTimeout(() => {
+          if (gameFinished || getEmploye(config.num).fired) {
+            employeeBusy = false;
+            processNextInQueue();
+            return;
+          }
           hidePileInstant(config);
           showPileInArms(config);
           playEmployeeSfx("PILE_TAKEN");
@@ -1046,6 +1031,7 @@ export default function initEmployeeGame(playerName = "") {
           emp.argent += salaire;
           playEmployeeSfx("CREDIT_MONEY");
           emp.pilesTotal++;
+          emp.pilesPartie++;
           updateStats(config.num);
           checkLevelUp(config.num);
 
@@ -1094,6 +1080,7 @@ export default function initEmployeeGame(playerName = "") {
   /* -------------------------------------------------------- */
 
   function showLunchMenu(config, onComplete) {
+    if (gameFinished) return;
     const emp = getEmploye(config.num);
 
     if (emp.fired || !emp.ready) {
@@ -1293,6 +1280,7 @@ export default function initEmployeeGame(playerName = "") {
       }
 
       emp.argent -= prixTotal;
+      if (selectedPlat) emp.repasPris++;
       playEmployeeSfx("LUNCH_MENU_VALIDATE");
 
       const boissonId = selectedBoisson ? selectedBoisson.dataset.id : null;
@@ -1513,6 +1501,7 @@ export default function initEmployeeGame(playerName = "") {
 
     showBulle(config.num, "faim", 5000, () => {
       setTimeout(() => {
+        if (gameFinished || emp.fired) return;
         if (!livreurBusy) {
           triggerLivreur(config, () => {
             emp.enPause = false;
@@ -1538,6 +1527,7 @@ export default function initEmployeeGame(playerName = "") {
   /* -------------------------------------------------------- */
 
   function startPaperLoop(config) {
+    if (gameFinished) return;
     const emp = getEmploye(config.num);
     let currentPapier = 1;
     let paused = false;

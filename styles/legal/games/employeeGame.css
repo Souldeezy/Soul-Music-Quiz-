@@ -798,6 +798,22 @@
   animation: employeeRuleFadeIn 0.5s ease both;
 }
 
+.employee-rule-next {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.employee-rule-next:focus-visible {
+  outline: 2px solid rgb(0, 249, 166);
+  outline-offset: -6px;
+}
+
 .employee-game-rules-screen > .employee-game-continue {
   position: static;
   transform: none;
@@ -1045,3 +1061,94 @@
     font-family: var(--font-poiret), sans-serif !important;
   }
 }
+
+/* Shared Soul Motel victory styling, fitted to the employee banner. */
+.employee-victory-popup .maze-victory-top,
+.employee-victory-popup .maze-victory-middle,
+.employee-victory-popup .maze-victory-bottom {
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.employee-victory-popup .maze-victory-top {
+  height: 22%;
+  padding-top: 6px;
+}
+.employee-victory-popup .maze-victory-title {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 4px;
+}
+.employee-victory-popup .maze-victory-middle {
+  height: 60%;
+  padding: 6px 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2vw, 32px);
+}
+.employee-victory-popup .maze-victory-row {
+  width: auto;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+.employee-victory-popup .maze-victory-label,
+.employee-victory-popup .maze-victory-value {
+  min-width: 0;
+  font-size: 10px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+.employee-victory-popup .maze-victory-label {
+  font-style: normal;
+  font-weight: bold;
+}
+.employee-victory-popup .maze-victory-value {
+  font-size: 12px;
+  font-weight: bold;
+}
+.employee-victory-popup .maze-victory-bottom {
+  position: relative;
+  height: 18%;
+}
+.employee-victory-popup .maze-victory-score { gap: 12px; }
+.employee-victory-popup .maze-victory-score-label {
+  min-width: 75px;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+.employee-victory-popup .maze-victory-score-value {
+  min-width: 75px;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.nyc-name-entry { z-index: 100; }
+#second-banner[data-nyc-naming="true"] #mall-seq1 > :not(.nyc-name-entry) {
+  visibility: hidden;
+  pointer-events: none;
+}
+#nyc-new-game {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: 54%;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: transparent;
+  border: 0;
+  padding: 10px 16px;
+  font-family: var(--font-rock), sans-serif;
+  font-size: 14px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#nyc-new-game .nyc-new-game-label {
+  display: inline-block;
+  animation: nyc-new-game-pulse 3s ease-in-out infinite;
+}
+#nyc-new-game[hidden] { display: none; }
+#nyc-new-game:hover, #nyc-new-game:focus-visible { color: rgb(0, 249, 166); }
+#nyc-new-game:focus-visible { outline: 2px solid rgb(0, 249, 166); outline-offset: 3px; }
+@keyframes nyc-new-game-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { #nyc-new-game .nyc-new-game-label { animation: none; } }

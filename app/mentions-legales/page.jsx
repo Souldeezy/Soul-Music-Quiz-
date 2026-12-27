@@ -4,6 +4,7 @@ import BannerEffect from "../../components/shared/BannerEffect";
 import CTASection from "../../components/shared/CTASection";
 import SiteFooter from "../../components/shared/SiteFooter";
 import LegalHero from "../../components/legal/common/LegalHero";
+import MiniGamesDiscovery from "../../components/legal/common/MiniGamesDiscovery";
 import LegalBannerTop from "../../components/legal/common/LegalBannerTop";
 import LegalContent from "../../components/legal/common/LegalContent";
 import LegalBannerBottom from "../../components/legal/common/LegalBannerBottom";
@@ -47,9 +48,10 @@ export default function LegalPage() {
       <main>
         <LegalHero />
         <BannerEffect />
-        <LegalBannerTop />
+        <div id="mini-jeux"><LegalBannerTop /></div>
+        <MiniGamesDiscovery />
         <LegalContent />
-        <LegalBannerBottom />
+        <div id="autres-mini-jeux"><LegalBannerBottom /></div>
         <CTASection />
       </main>
       <SiteFooter />

@@ -71,14 +71,6 @@ function roundMoney(amount) {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
-/* SAVE MONEY....................................................................................................................... */
-
-function saveRetireesMoney() {
-  if (!window.SMQ_RETRAITES) return;
-
-  localStorage.setItem("smq_retirees", JSON.stringify(window.SMQ_RETRAITES));
-}
-
 export function addRetiree(name, money) {
   const nom = String(name ?? "").trim();
   const argent = Number(money);
@@ -103,8 +95,6 @@ export function addRetiree(name, money) {
     nom,
     argent: roundMoney(argent),
   });
-
-  saveRetireesMoney();
 
   window.dispatchEvent(new CustomEvent("smq:retirees-updated"));
 
@@ -134,8 +124,6 @@ export function creditPlayerMoney(player, amount, updatePlayer) {
 
   player.argent = roundMoney(player.argent + validAmount);
 
-  saveRetireesMoney();
-
   if (typeof updatePlayer === "function") {
     updatePlayer();
   }
@@ -159,8 +147,6 @@ export function debitPlayerMoney(player, amount, updatePlayer) {
   }
 
   player.argent = roundMoney(player.argent - validAmount);
-
-  saveRetireesMoney();
 
   if (typeof updatePlayer === "function") {
     updatePlayer();

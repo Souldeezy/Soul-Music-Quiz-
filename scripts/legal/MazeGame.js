@@ -2492,7 +2492,7 @@ function showMazeVictoryPopup() {
 
   MazeGameAudioManager.playSFX(SFX.VICTORY);
 
-  const oldPopup = document.querySelector(".maze-victory-popup");
+  const oldPopup = document.querySelector(".maze-victory-popup:not(.employee-victory-popup)");
 
   if (oldPopup) {
     oldPopup.remove();
@@ -3377,7 +3377,7 @@ clearMazeTimeouts();
   document.querySelectorAll(".maze-room-view").forEach((el) => el.remove());
   document.querySelectorAll(".maze-lore-popup").forEach((el) => el.remove());
   document.querySelectorAll(".maze-fake-popup").forEach((el) => el.remove());
-  document.querySelectorAll(".maze-victory-popup").forEach((el) => el.remove());
+  document.querySelectorAll(".maze-victory-popup:not(.employee-victory-popup)").forEach((el) => el.remove());
   document.querySelectorAll(".maze-code-popup").forEach((el) => el.remove());
 }
 

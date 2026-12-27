@@ -161,3 +161,15 @@
 @media (prefers-reduced-motion: reduce) {
   .back-to-top { transition: none; }
 }
+
+.mini-games-discovery {
+  border-color: rgb(0, 249, 166);
+  white-space: nowrap;
+}
+.mini-games-discovery .back-to-top-arrow { transform: translateY(1px); }
+.mini-games-discovery.is-visible { animation: mini-games-discovery-pulse 3s ease-in-out infinite; }
+@keyframes mini-games-discovery-pulse {
+  0%, 100% { box-shadow: 0 0 2px rgba(0, 249, 166, .08); }
+  50% { box-shadow: 0 0 12px rgba(0, 249, 166, .38); }
+}
+@media (prefers-reduced-motion: reduce) { .mini-games-discovery.is-visible { animation: none; } }

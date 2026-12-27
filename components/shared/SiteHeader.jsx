@@ -136,8 +136,8 @@ export default function SiteHeader() {
           </li>
 
           <li>
-            <Link href="/#about-anchor" onClick={() => setIsMenuOpen(false)}>
-              À Propos
+            <Link href="/mentions-legales#mini-jeux" className="mini-games-link" onClick={() => setIsMenuOpen(false)}>
+              Mini-jeux <span className="mini-games-new">NEW</span>
             </Link>
           </li>
         </ul>

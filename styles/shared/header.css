@@ -571,3 +571,18 @@
 }
 
 
+
+.mini-games-link { position: relative; }
+.mini-games-new {
+  position: absolute;
+  left: 100%;
+  top: -0.8em;
+  margin-left: 2px;
+  color: rgb(0, 249, 166);
+  font-size: 0.48em;
+  font-weight: bold;
+  letter-spacing: 1px;
+  animation: mini-games-new-pulse 2s ease-in-out infinite;
+}
+@keyframes mini-games-new-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .mini-games-new { animation: none; } }
